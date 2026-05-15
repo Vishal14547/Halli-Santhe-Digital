@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Halli-Santhe Digital — Hyper-Local Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --saffron: #D85A30;
+    --saffron-dark: #993C1D;
+    --saffron-light: #FAC775;
+    --turmeric: #EF9F27;
+    --leaf: #3B6D11;
+    --leaf-bg: #EAF3DE;
+    --cream: #FFF8F0;
+    --bark: #412402;
+    --mud: #633806;
+    --white: #ffffff;
+    --text: #1a1a1a;
+    --text-muted: #6b6460;
+    --border: rgba(0,0,0,0.1);
+    --surface: #f9f4ef;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Noto Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+  }
+
+  /* Page header */
+  .page-header {
+    width: 100%; max-width: 420px;
+    text-align: center; margin-bottom: 20px;
+  }
+  .page-header h1 {
+    font-family: 'Yatra One', cursive;
+    font-size: 26px; color: var(--saffron-dark);
+    letter-spacing: 0.5px;
+  }
+  .page-header p {
+    font-size: 12px; color: var(--text-muted); margin-top: 4px;
+  }
+  .badge-row {
+    display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 10px; padding: 3px 10px; border-radius: 20px;
+    background: #FAC775; color: var(--bark); font-weight: 600;
+  }
+
+  /* Phone frame */
+  .phone-wrap {
+    width: 100%; max-width: 380px;
+  }
+  .phone-frame {
+    background: var(--white);
+    border: 1.5px solid rgba(0,0,0,0.15);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(216,90,48,0.15), 0 2px 8px rgba(0,0,0,0.08);
+    min-height: 620px;
+  }
+
+  /* Status bar */
+  .status-bar {
+    background: var(--saffron);
+    padding: 12px 16px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .app-brand {
+    font-family: 'Yatra One', cursive;
+    font-size: 16px; color: white; letter-spacing: 0.3px;
+  }
+  .status-right { font-size: 11px; color: rgba(255,255,255,0.85); display: flex; align-items: center; gap: 4px; }
+  .dot-live { width: 7px; height: 7px; background: #A8E98A; border-radius: 50%; animation: pulse 1.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* Search nav */
+  .nav-bar {
+    background: var(--saffron);
+    padding: 0 14px 12px;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .search-wrap {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.22); border-radius: 20px; padding: 7px 12px;
+  }
+  .search-wrap svg { opacity: 0.8; flex-shrink: 0; }
+  .search-bar {
+    flex: 1; background: none; border: none; color: white;
+    font-size: 13px; outline: none; font-family: 'Noto Sans', sans-serif;
+  }
+  .search-bar::placeholder { color: rgba(255,255,255,0.7); }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+  }
+  .tab {
+    flex: 1; padding: 11px 4px; text-align: center;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-muted); cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    transition: all 0.2s; user-select: none;
+  }
+  .tab.active { color: var(--saffron); border-bottom-color: var(--saffron); }
+
+  /* Screens */
+  .screen { padding: 14px; display: none; }
+  .screen.active { display: block; }
+
+  /* Banner */
+  .banner {
+    background: linear-gradient(135deg, #FAC775 0%, #F0997B 100%);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .banner-emoji { font-size: 30px; }
+  .banner-title { font-size: 14px; font-weight: 600; color: var(--bark); }
+  .banner-sub { font-size: 11px; color: var(--mud); margin-top: 2px; }
+
+  /* Section title */
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+
+  /* Category chips */
+  .cat-row {
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .cat-row::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex-shrink: 0; background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 13px; font-size: 11px; font-weight: 500;
+    color: var(--text-muted); cursor: pointer; white-space: nowrap;
+    transition: all 0.15s; user-select: none;
+  }
+  .cat-chip.active { background: #FAC775; border-color: var(--turmeric); color: var(--bark); }
+
+  /* Product grid */
+  .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .product-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .product-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(216,90,48,0.12); }
+  .product-card:active { transform: scale(0.97); }
+  .product-img {
+    width: 100%; height: 95px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; background: var(--surface);
+  }
+  .product-info { padding: 9px; }
+  .product-name { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 2px; line-height: 1.3; }
+  .product-artisan { font-size: 10px; color: var(--text-muted); }
+  .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+  .product-price { font-size: 13px; font-weight: 600; color: var(--saffron-dark); }
+  .in-stock { font-size: 9px; color: var(--leaf); background: var(--leaf-bg); padding: 2px 6px; border-radius: 4px; font-weight: 500; }
+
+  /* Detail view */
+  .detail-img {
+    width: 100%; height: 170px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 80px; background: var(--surface);
+  }
+  .detail-body { padding: 16px; }
+  .detail-name { font-size: 18px; font-weight: 600; color: var(--text); }
+  .detail-artisan { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .detail-price { font-size: 22px; font-weight: 700; color: var(--saffron-dark); margin: 10px 0 4px; }
+  .rating-row { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+  .stars { color: var(--turmeric); font-size: 13px; }
+  .rating-text { font-size: 11px; color: var(--text-muted); }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+  .detail-desc { font-size: 12px; color: var(--text-muted); line-height: 1.7; margin-bottom: 12px; }
+  .detail-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tag { font-size: 10px; padding: 3px 9px; border-radius: 20px; background: #FAEEDA; color: var(--mud); font-weight: 500; }
+  .cta-btn {
+    width: 100%; background: var(--saffron); color: white; border: none;
+    border-radius: var(--radius); padding: 13px; font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-bottom: 9px; font-family: 'Noto Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .cta-btn:hover { background: var(--saffron-dark); }
+  .msg-btn {
+    width: 100%; background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 11px; font-size: 13px;
+    color: var(--text); cursor: pointer; font-family: 'Noto Sans', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background 0.15s;
+  }
+  .msg-btn:hover { background: var(--surface); }
+  .back-btn {
+    background: none; border: none; color: white;
+    font-size: 22px; cursor: pointer; padding: 0 8px 0 0; line-height: 1;
+  }
+
+  /* Upload screen */
+  .upload-intro {
+    background: var(--surface); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+    font-size: 12px; color: var(--text-muted); line-height: 1.6;
+    border-left: 3px solid var(--saffron);
+  }
+  .upload-form { display: flex; flex-direction: column; gap: 12px; }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .upload-input {
+    width: 100%; padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px;
+    background: var(--white); color: var(--text);
+    outline: none; font-family: 'Noto Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .upload-input:focus { border-color: var(--saffron); }
+  .img-upload-box {
+    border: 1.5px dashed var(--border); border-radius: var(--radius);
+    height: 90px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 5px; cursor: pointer;
+    color: var(--text-muted); font-size: 12px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .img-upload-box:hover { border-color: var(--saffron); background: #FFF8F0; }
+  .upload-btn {
+    background: var(--saffron); color: white; border: none;
+    border-radius: var(--radius); padding: 13px; font-size: 14px;
+    font-weight: 600; cursor: pointer; font-family: 'Noto Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .upload-btn:hover { background: var(--saffron-dark); }
+  .success-toast {
+    background: var(--leaf-bg); color: #27500A; border-radius: var(--radius-sm);
+    padding: 11px 14px; font-size: 12px; text-align: center;
+    display: none; font-weight: 500; border: 1px solid #C0DD97;
+  }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 44px 20px; display: none; }
+  .empty-icon { font-size: 44px; margin-bottom: 10px; }
+  .empty-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  /* Footer */
+  .app-footer {
+    width: 100%; max-width: 380px; text-align: center;
+    margin-top: 16px; font-size: 11px; color: var(--text-muted);
+  }
+  .app-footer span { color: var(--saffron); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>🧵 Halli-Santhe Digital</h1>
+  <p>Hyper-Local Marketplace — MindMatrix VTU Internship Demo</p>
+  <div class="badge-row">
+    <span class="badge">Project #85</span>
+    <span class="badge">Android App Demo</span>
+    <span class="badge">GenAI + Firebase</span>
+  </div>
+</div>
+
+<div class="phone-wrap">
+<div class="phone-frame">
+
+  <!-- BUYER VIEW -->
+  <div id="buyer-view">
+    <div class="status-bar">
+      <span class="app-brand">🧵 Halli-Santhe</span>
+      <div class="status-right"><div class="dot-live"></div> Live</div>
+    </div>
+    <div class="nav-bar">
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-bar" id="search-input" placeholder="Search products..." oninput="filterProducts()"/>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab active" onclick="switchMainTab(0)">🛒 Browse</div>
+      <div class="tab" onclick="switchMainTab(1)">📤 Artisan Upload</div>
+    </div>
+
+    <!-- Browse Screen -->
+    <div id="browse-screen" class="screen active">
+      <div class="banner">
+        <div class="banner-emoji">🎪</div>
+        <div>
+          <div class="banner-title">Vocal for Local</div>
+          <div class="banner-sub">Discover handmade crafts from your nearby santhe</div>
+        </div>
+      </div>
+      <div class="section-title">Categories</div>
+      <div class="cat-row">
+        <div class="cat-chip active" onclick="filterCat('All',this)">All</div>
+        <div class="cat-chip" onclick="filterCat('Toys',this)">🪆 Toys</div>
+        <div class="cat-chip" onclick="filterCat('Textiles',this)">🧶 Textiles</div>
+        <div class="cat-chip" onclick="filterCat('Pottery',this)">🏺 Pottery</div>
+        <div class="cat-chip" onclick="filterCat('Food',this)">🍯 Food</div>
+      </div>
+      <div class="section-title">Products</div>
+      <div class="product-grid" id="product-grid"></div>
+      <div class="empty-state" id="empty-search">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-text">No products found.<br>Try a different search term.</div>
+      </div>
+    </div>
+
+    <!-- Upload Screen -->
+    <div id="upload-screen" class="screen">
+      <div class="upload-intro">
+        📦 As an artisan, list your product in seconds — just add a name, price, and one photo!
+      </div>
+      <div class="upload-form">
+        <div class="field-group">
+          <div class="field-label">Product Name</div>
+          <input class="upload-input" id="p-name" placeholder="e.g. Channapatna Spinning Top"/>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Price (₹)</div>
+          <input class="upload-input" id="p-price" type="number" placeholder="150"/>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Category</div>
+          <select class="upload-input" id="p-cat">
+            <option>Toys</option>
+            <option>Textiles</option>
+            <option>Pottery</option>
+            <option>Food</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Product Photo</div>
+          <div class="img-upload-box" onclick="simulateUpload()">
+            <span style="font-size:22px;">📷</span>
+            <span>Tap to add photo (1 photo)</span>
+          </div>
+        </div>
+        <button class="upload-btn" onclick="addProduct()">List My Product</button>
+        <div class="success-toast" id="success-toast">✅ Product listed successfully! Visible to buyers now.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="detail-view" style="display:none;">
+    <div class="status-bar" style="display:flex; align-items:center;">
+      <button class="back-btn" onclick="closeDetail()">←</button>
+      <span class="app-brand" style="font-size:14px;">Product Detail</span>
+    </div>
+    <div class="detail-img" id="detail-img"></div>
+    <div class="detail-body">
+      <div class="detail-name" id="detail-name"></div>
+      <div class="detail-artisan" id="detail-artisan"></div>
+      <div class="detail-price" id="detail-price"></div>
+      <div class="rating-row">
+        <div class="stars">★★★★☆</div>
+        <div class="rating-text">4.2 · 38 reviews</div>
+      </div>
+      <hr class="divider"/>
+      <div class="detail-desc" id="detail-desc"></div>
+      <div class="detail-tags" id="detail-tags"></div>
+      <button class="cta-btn">🛒 Buy Now / Reserve Item</button>
+      <button class="msg-btn" onclick="sendMsg()">💬 Check Stock with Seller</button>
+    </div>
+  </div>
+
+</div><!-- phone-frame -->
+</div><!-- phone-wrap -->
+
+<div class="app-footer">
+  <span>Halli-Santhe Digital</span> · MindMatrix VTU Internship · Project #85
+</div>
+
+<script>
+const products = [
+  { id:1, name:"Channapatna Spinning Top", artisan:"Ramu Shilpi, Channapatna", price:120, cat:"Toys", emoji:"🪆", desc:"Handcrafted lacquer toy made with natural vegetable dyes. A UNESCO-recognised traditional craft of Karnataka. Each piece is unique and hand-finished.", tags:["Handmade","Channapatna","Toy","Eco-friendly"] },
+  { id:2, name:"Kasuti Embroidered Dupatta", artisan:"Savitri Devi, Dharwad", price:650, cat:"Textiles", emoji:"🧵", desc:"Traditional Karnataka needlework on pure cotton. Each piece takes 3–4 days to embroider entirely by hand. Patterns depict temple chariot motifs.", tags:["Kasuti","Handloom","Karnataka","Textile"] },
+  { id:3, name:"Terracotta Planter Pot", artisan:"Yellappa Kumbar, Bidar", price:180, cat:"Pottery", emoji:"🏺", desc:"Wheel-thrown clay pot with natural glaze. Ideal for indoor plants — the porous clay keeps roots cool and regulates moisture naturally.", tags:["Terracotta","Pottery","Eco","Handmade"] },
+  { id:4, name:"Forest Honey Jar (500g)", artisan:"Shyamala Farms, Coorg", price:340, cat:"Food", emoji:"🍯", desc:"Raw wild forest honey collected from the Western Ghats. No additives, cold-extracted, unfiltered. Rich in natural enzymes and pollen.", tags:["Organic","Honey","Coorg","Wild"] },
+  { id:5, name:"Wooden Elephant Figurine", artisan:"Ramu Shilpi, Channapatna", price:250, cat:"Toys", emoji:"🐘", desc:"Hand-painted lacquerware elephant made with rosewood and natural colours. A perfect souvenir or decorative piece for home.", tags:["Wood","Channapatna","Painted","Gift"] },
+  { id:6, name:"Khadi Tote Bag", artisan:"Kamala Weaves, Gadag", price:290, cat:"Textiles", emoji:"👜", desc:"Hand-woven khadi cotton bag with block print design. Strong, reusable, and fully biodegradable. Supports local weavers directly.", tags:["Khadi","Block Print","Sustainable","Cotton"] },
+];
+
+let currentCat = 'All';
+let currentSearch = '';
+
+function renderProducts() {
+  const grid = document.getElementById('product-grid');
+  const empty = document.getElementById('empty-search');
+  const filtered = products.filter(p =>
+    (currentCat === 'All' || p.cat === currentCat) &&
+    p.name.toLowerCase().includes(currentSearch.toLowerCase())
+  );
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = filtered.map(p => `
+      <div class="product-card" onclick="openDetail(${p.id})">
+        <div class="product-img">${p.emoji}</div>
+        <div class="product-info">
+          <div class="product-name">${p.name}</div>
+          <div class="product-artisan">${p.artisan.split(',')[0]}</div>
+          <div class="product-footer">
+            <div class="product-price">₹${p.price}</div>
+            <span class="in-stock">● In stock</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function filterCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderProducts();
+}
+
+function filterProducts() {
+  currentSearch = document.getElementById('search-input').value;
+  renderProducts();
+}
+
+function openDetail(id) {
+  const p = products.find(x => x.id === id);
+  document.getElementById('detail-img').textContent = p.emoji;
+  document.getElementById('detail-name').textContent = p.name;
+  document.getElementById('detail-artisan').textContent = '🏡 ' + p.artisan;
+  document.getElementById('detail-price').textContent = '₹' + p.price;
+  document.getElementById('detail-desc').textContent = p.desc;
+  document.getElementById('detail-tags').innerHTML = p.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  document.getElementById('buyer-view').style.display = 'none';
+  document.getElementById('detail-view').style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+function closeDetail() {
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('buyer-view').style.display = 'block';
+}
+
+function sendMsg() {
+  alert('📩 Mock message sent to seller!\n\n"Is this item available at this week\'s santhe?"');
+}
+
+function switchMainTab(idx) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.getElementById('browse-screen').classList.toggle('active', idx===0);
+  document.getElementById('upload-screen').classList.toggle('active', idx===1);
+}
+
+function simulateUpload() {
+  alert('📸 Camera / Gallery picker would open here on a real device.');
+}
+
+function addProduct() {
+  const name = document.getElementById('p-name').value.trim();
+  const price = parseInt(document.getElementById('p-price').value);
+  const cat = document.getElementById('p-cat').value;
+  if (!name || !price) { alert('Please fill in at least the product name and price.'); return; }
+  const emojis = { Toys:'🎁', Textiles:'🧶', Pottery:'🏺', Food:'🫙' };
+  products.unshift({
+    id: Date.now(), name, artisan:'You (New Artisan)', price, cat,
+    emoji: emojis[cat] || '📦',
+    desc: 'Freshly listed by a local artisan. Contact seller for more details.',
+    tags: [cat, 'Handmade', 'Local', 'New']
+  });
+  document.getElementById('p-name').value = '';
+  document.getElementById('p-price').value = '';
+  const toast = document.getElementById('success-toast');
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 3000);
+}
+
+renderProducts();
+</script>
+</body>
+</html>
